@@ -1,0 +1,6 @@
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+echo 正在啟動「未來科技展覽館」本機伺服器...
+start "" http://localhost:5517/
+python -m http.server 5517

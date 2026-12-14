@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>114年度 自主學習成果｜未來科技展覽館</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm",
+    "tone": "https://cdn.jsdelivr.net/npm/tone@15.0.4/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- 進場畫面 -->
+<section id="intro">
+  <div class="intro-grid"></div>
+  <div class="intro-box">
+    <div class="intro-kicker">FUTURE TECH EXPO · 114</div>
+    <h1>未來科技展覽館</h1>
+    <p class="intro-sub">114年度 學生自主學習成果 · 資訊圖表全息特展</p>
+    <div class="intro-progress"><div id="load-bar"></div></div>
+    <div id="load-text">系統初始化中…</div>
+    <div class="intro-actions">
+      <button id="btn-enter" class="btn-primary" disabled>進入展覽館 ♪</button>
+      <button id="btn-enter-mute" class="btn-ghost" disabled>靜音進入</button>
+    </div>
+    <ul class="intro-tips">
+      <li><b>電腦</b>：拖曳旋轉、滾輪縮放、右鍵平移、點擊作品放大</li>
+      <li><b>手機</b>：單指旋轉、雙指縮放、點擊作品放大</li>
+      <li>點擊看展的同學、導覽機器人、無人機都會有反應喔！</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 頂部 HUD -->
+<header id="hud-top" class="hidden">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <div>
+      <div class="brand-title">未來科技展覽館</div>
+      <div class="brand-sub">114年度 自主學習成果特展</div>
+    </div>
+  </div>
+  <div class="hud-stats">
+    <div><span class="k">作品</span><span class="v" id="stat-works">--</span></div>
+    <div><span class="k">參觀</span><span class="v" id="stat-visitors">--</span></div>
+    <div><span class="k">時間</span><span class="v" id="stat-clock">--:--</span></div>
+  </div>
+</header>
+
+<!-- 目前展示資訊卡 -->
+<aside id="now-card" class="hidden">
+  <div class="now-head"><span class="pulse"></span><span id="now-mode">全息投影 · 自動展示</span></div>
+  <div class="now-no" id="now-no">No.--</div>
+  <div class="now-name" id="now-name">--</div>
+  <div class="now-meta" id="now-meta">--</div>
+  <div class="now-topic" id="now-topic"></div>
+  <div class="now-progress"><div id="now-bar"></div></div>
+</aside>
+
+<!-- 工具列 -->
+<nav id="toolbar" class="hidden">
+  <button data-act="prev" title="上一件 (←)">◀</button>
+  <button data-act="auto" class="on" title="自動播放 (空白鍵)"><span class="ic">⏸</span><span class="lb">自動</span></button>
+  <button data-act="next" title="下一件 (→)">▶</button>
+  <button data-act="tour" title="鏡頭自動導覽"><span class="ic">🎥</span><span class="lb">導覽</span></button>
+  <button data-act="home" title="回到全景 (Esc)"><span class="ic">🌐</span><span class="lb">全景</span></button>
+  <button data-act="list" title="作品列表"><span class="ic">☰</span><span class="lb">作品</span></button>
+  <button data-act="music" title="背景音樂"><span class="ic">♪</span><span class="lb">音樂</span></button>
+</nav>
+
+<!-- 作品列表 -->
+<aside id="list-drawer">
+  <div class="drawer-head">
+    <div class="drawer-title">展品索引 <small id="list-count"></small></div>
+    <button class="x" data-close="list">✕</button>
+  </div>
+  <input id="list-search" type="search" placeholder="搜尋姓名、班級、編號、主題…" />
+  <div id="list-grid"></div>
+</aside>
+
+<!-- 作品檢視 -->
+<section id="viewer">
+  <div class="viewer-panel">
+    <button class="viewer-x" data-act="vclose" title="關閉">✕</button>
+    <div class="viewer-img-wrap">
+      <img id="viewer-img" alt="" />
+      <div class="scanline"></div>
+    </div>
+    <div class="viewer-info">
+      <div class="viewer-kicker">HOLOGRAPHIC ARCHIVE</div>
+      <div class="viewer-no" id="viewer-no"></div>
+      <div class="viewer-name" id="viewer-name"></div>
+      <dl class="viewer-dl">
+        <dt>年度</dt><dd id="viewer-year"></dd>
+        <dt>班級</dt><dd id="viewer-class"></dd>
+        <dt>座號</dt><dd id="viewer-seat"></dd>
+        <dt>主題</dt><dd id="viewer-topic"></dd>
+      </dl>
+      <div class="viewer-actions">
+        <button data-act="vprev">◀ 上一件</button>
+        <button data-act="vnext">下一件 ▶</button>
+        <a id="viewer-open" target="_blank" rel="noopener">原始圖檔 ↗</a>
+        <button data-act="vclose" class="btn-primary">回到展場</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="bubbles"></div>
+<div id="tooltip"></div>
+<div id="hint" class="hidden"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
